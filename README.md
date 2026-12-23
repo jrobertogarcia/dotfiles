@@ -23,10 +23,11 @@ exec zsh
 1. Checks for prerequisites (`zsh`, `git`, `curl`).
 2. Installs CLI utilities (`starship`, `zoxide`, `atuin`, `eza`, `bat`, `delta`, `fd`, `fzf`, `ripgrep`, `micro`). On macOS this uses Homebrew (`zsh`, `git` and `curl` come from the OS). On Linux without `sudo`, precompiled x86_64 binaries go to `~/.local/bin`.
 3. Clones Antidote to `~/.antidote`.
-4. Backs up existing configuration files to `*.pre-dotfiles.bak`.
+4. Backs up existing configuration files to `*.pre-dotfiles.bak`, adding a timestamp when that name is taken.
 5. Symlinks configuration files from `~/dotfiles/` to `$HOME`. On **macOS**, `~/.zshrc` stays a real file (other tools such as Lyft's dev tooling append to it); the installer only adds a marker-delimited `source` line for `zsh/zshrc` at the top.
    On macOS, `~/.hammerspoon/init.lua` (Option+1..7 app launcher) is also linked. Hammerspoon itself is not installed by the script; install it and grant it Accessibility permission.
    macOS extras: Ghostty `macos-option-as-alt = true`, `~/.docker/cli-plugins/docker-compose` for Rancher Desktop, and a one-time local `atuin import auto`.
+   Agent instructions are linked for Claude Code and Antigravity when present (see [Agent instructions](#agent-instructions)).
 6. Compiles Antidote plugins and configures Git to use Delta for diffs.
 
 ---
@@ -43,6 +44,10 @@ exec zsh
 │   ├── aliases.zsh             # Symlinked to ~/.config/zsh/aliases.zsh
 │   └── CHEATSHEET.md           # Symlinked to ~/.config/zsh/CHEATSHEET.md
 ├── config/
+│   ├── agents/                 # Symlinked into ~/.claude and ~/.gemini
+│   │   ├── AGENTS.md           # General instructions
+│   │   ├── plain.md            # Plain writing style
+│   │   └── code-permalinks.md  # Code-links rule for Markdown files
 │   ├── starship.toml           # Symlinked to ~/.config/starship.toml
 │   ├── hammerspoon/
 │   │   └── init.lua            # Symlinked to ~/.hammerspoon/init.lua (macOS)
@@ -74,6 +79,24 @@ cd ~/dotfiles
 git pull
 reload
 ```
+
+---
+
+## Agent instructions
+
+`config/agents/` holds the instructions shared by Claude Code and Antigravity. `install.sh` links them only for a tool whose directory (`~/.claude` or `~/.gemini/config`) exists.
+
+| File | Claude Code | Antigravity |
+|---|---|---|
+| `AGENTS.md` | `~/.claude/rules/personal.md` | `~/.gemini/AGENTS.md` |
+| `plain.md` | `~/.claude/output-styles/plain.md` | `~/.gemini/config/rules/plain.md` |
+| `code-permalinks.md` | `~/.claude/rules/code-permalinks.md` | `~/.gemini/config/rules/code-permalinks.md` |
+
+- Edit these files only in this repo.
+- This repo is public: keep employer-specific instructions in a local file such as `~/.claude/CLAUDE.md`.
+- Keep the checkout on `main`; the links break on a branch without these files.
+- In Claude Code, set `outputStyle` to `Plain` on each machine.
+- Install skills from [`agent-workflows`](https://github.com/jrobertogarcia/agent-workflows) with `python3 setup.py install`.
 
 ---
 
