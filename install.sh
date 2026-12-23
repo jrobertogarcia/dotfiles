@@ -112,10 +112,10 @@ backup_and_link() {
   if [[ -e "$dst" && ! -L "$dst" ]]; then
     local base="${dst}.pre-dotfiles.bak"
     local backup="$base" n=1
-    if [[ -e "$backup" || -L "$backup" ]]; then
+    if [[ -e "$backup" ]]; then
       base="$base.$(date +%Y%m%d%H%M%S)"
       backup="$base"
-      while [[ -e "$backup" || -L "$backup" ]]; do
+      while [[ -e "$backup" ]]; do
         backup="$base.$n"
         n=$((n + 1))
       done
