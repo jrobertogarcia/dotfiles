@@ -110,7 +110,16 @@ backup_and_link() {
   mkdir -p "$(dirname "$dst")"
 
   if [[ -e "$dst" && ! -L "$dst" ]]; then
-    local backup="${dst}.pre-dotfiles.bak"
+    local base="${dst}.pre-dotfiles.bak"
+    local backup="$base" n=1
+    if [[ -e "$backup" || -L "$backup" ]]; then
+      base="$base.$(date +%Y%m%d%H%M%S)"
+      backup="$base"
+      while [[ -e "$backup" || -L "$backup" ]]; do
+        backup="$base.$n"
+        n=$((n + 1))
+      done
+    fi
     warn "Backing up $dst to $backup"
     mv "$dst" "$backup"
   fi
@@ -192,6 +201,28 @@ link_hammerspoon() {
   backup_and_link "$DOTFILES_DIR/config/hammerspoon/init.lua" "$HOME/.hammerspoon/init.lua"
 }
 
+link_agents() {
+  local src="$DOTFILES_DIR/config/agents"
+
+  info "Linking agent instructions..."
+  if [[ -d "$HOME/.claude" ]]; then
+    # CLAUDE.md stays a local file for machine-specific instructions
+    backup_and_link "$src/AGENTS.md"          "$HOME/.claude/rules/personal.md"
+    backup_and_link "$src/plain.md"           "$HOME/.claude/output-styles/plain.md"
+    backup_and_link "$src/code-permalinks.md" "$HOME/.claude/rules/code-permalinks.md"
+  else
+    warn "~/.claude not found; skipping Claude Code"
+  fi
+
+  if [[ -d "$HOME/.gemini/config" ]]; then
+    backup_and_link "$src/AGENTS.md"          "$HOME/.gemini/AGENTS.md"
+    backup_and_link "$src/plain.md"           "$HOME/.gemini/config/rules/plain.md"
+    backup_and_link "$src/code-permalinks.md" "$HOME/.gemini/config/rules/code-permalinks.md"
+  else
+    warn "~/.gemini/config not found; skipping Antigravity"
+  fi
+}
+
 # macOS-only extras: Ghostty Option key, Rancher compose plugin, Atuin history import
 setup_macos() {
   [[ "$OS" == "Darwin" ]] || return 0
@@ -232,6 +263,7 @@ if [[ "$MODE" == "links-only" ]]; then
   link_core
   link_voxtype
   link_hammerspoon
+  link_agents
   setup_macos
   success "All configuration links established."
   exit 0
@@ -365,6 +397,7 @@ fi
 link_core
 link_voxtype
 link_hammerspoon
+link_agents
 setup_macos
 
 # ------------------------------------------------------------------------------
